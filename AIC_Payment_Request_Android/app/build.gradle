@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.aic.paymentrequest'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.aic.paymentrequest'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // A fixed signing key is kept in the project so every new build can be
+    // installed over the previous one without uninstalling the app first.
+    signingConfigs {
+        debug {
+            storeFile file('aic-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
