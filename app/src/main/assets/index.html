@@ -79,7 +79,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7}
 input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 textarea{resize:vertical;min-height:64px}
 input[aria-invalid=true]{border-color:var(--danger)}
-@media (pointer:coarse){input,textarea{font-size:16px}}
+@media (pointer:coarse){input,textarea,.cal select{font-size:16px}}
 .hint{font-size:12px;color:var(--muted)}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 fieldset[disabled]{opacity:.45}
@@ -141,6 +141,29 @@ fieldset[disabled]{opacity:.45}
 .bar .btns{margin-left:auto;display:flex;gap:8px}
 @media (min-width:720px){.bar .status{flex:1 1 0;order:0}.bar .btns{margin-left:0}}
 @media (prefers-reduced-motion:no-preference){.btn,.chip{transition:background .12s,border-color .12s}}
+input[data-up],textarea[data-up]{text-transform:uppercase}
+.datebtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:8px 10px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.datebtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.datebtn .dv.empty{color:var(--muted);opacity:.7}
+.datebtn svg{flex:none;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(8,12,18,.55);padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.modal[hidden]{display:none}
+.cal{width:min(330px,100%);background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);box-shadow:0 12px 40px rgba(0,0,0,.35);padding:12px}
+.cal-head{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;align-items:center;margin-bottom:8px}
+.cal-nav{min-height:40px;border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r);cursor:pointer;font-size:20px;line-height:1}
+.cal-sel{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px}
+.cal select{width:100%;min-height:40px;padding:0 6px;background:var(--surface);color:var(--fg);border:1px solid var(--line-strong);border-radius:var(--r);font:inherit;font-size:14px}
+.cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cal-dow span{text-align:center;font:500 11px var(--font-cond);letter-spacing:.06em;color:var(--muted);padding:4px 0}
+.cal-grid button{min-height:40px;border:1px solid transparent;background:transparent;border-radius:var(--r);cursor:pointer;font:500 14px var(--font-ui);font-variant-numeric:tabular-nums;color:var(--fg)}
+.cal-grid button:hover:not(:disabled){background:var(--surface-2)}
+.cal-grid button.today{border-color:var(--accent)}
+.cal-grid button.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.cal-grid button:disabled{opacity:.3;cursor:not-allowed}
+.cal-grid i{display:block}
+.cal-foot{display:flex;gap:8px;justify-content:space-between;margin-top:10px}
+.cal button:focus-visible,.cal select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 
 
@@ -152,7 +175,7 @@ fieldset[disabled]{opacity:.45}
       <div class="logo"><img id="logo" alt="AIC Advanced Innovation Construction"></div>
       <div>
         <h1>Payment Request</h1>
-        <p>Fill in the fields to get a PDF in the AIC form layout. Entries are saved automatically in this browser.</p>
+        <p>Fill in the fields to get a PDF in the AIC form layout. Type in ENGLISH CAPITAL LETTERS only. Entries are saved automatically on this device.</p>
       </div>
     </div>
     <div class="top-actions">
@@ -167,12 +190,12 @@ fieldset[disabled]{opacity:.45}
         <h2><span class="n">1–6</span>Request details<small>Requester info</small></h2>
         <div class="body">
           <div class="grid2">
-            <label class="fld"><span><b>1</b>Request Date</span><input type="text" name="reqDate" inputmode="numeric" maxlength="10" placeholder="yyyy-mm-dd" autocomplete="off"></label>
-            <label class="fld"><span><b>2</b>Due Date</span><input type="text" name="dueDate" inputmode="numeric" maxlength="10" placeholder="yyyy-mm-dd" autocomplete="off"></label>
-            <label class="fld"><span><b>3</b>Project</span><input type="text" name="project" maxlength="60" placeholder="e.g. Warehouse Phase 2"></label>
-            <label class="fld"><span><b>4</b>Department</span><input type="text" name="dept" maxlength="40" placeholder="e.g. Operations"></label>
-            <label class="fld"><span><b>5</b>Site Name (ID)</span><input type="text" name="site" maxlength="60" placeholder="e.g. WH-02"></label>
-            <label class="fld"><span><b>6</b>Request By</span><input type="text" name="requestBy" maxlength="50" placeholder="Full name"></label>
+            <div class="fld"><span><b>1</b>Request Date</span><button type="button" class="datebtn" id="dateBtnReq" data-date="reqDate" aria-haspopup="dialog"><span class="dv"></span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="14" height="12.5" rx="1.5"/><path d="M3 8.5h14M7 2.5v3M13 2.5v3"/></svg></button></div>
+            <div class="fld"><span><b>2</b>Due Date</span><button type="button" class="datebtn" id="dateBtnDue" data-date="dueDate" aria-haspopup="dialog"><span class="dv"></span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="14" height="12.5" rx="1.5"/><path d="M3 8.5h14M7 2.5v3M13 2.5v3"/></svg></button></div>
+            <label class="fld"><span><b>3</b>Project</span><input type="text" name="project" maxlength="60" placeholder="E.G. WAREHOUSE PHASE 2" data-up></label>
+            <label class="fld"><span><b>4</b>Department</span><input type="text" name="dept" maxlength="40" placeholder="E.G. OPERATIONS" data-up></label>
+            <label class="fld"><span><b>5</b>Site Name (ID)</span><input type="text" name="site" maxlength="60" placeholder="E.G. WH-02" data-up></label>
+            <label class="fld"><span><b>6</b>Request By</span><input type="text" name="requestBy" maxlength="50" placeholder="FULL NAME" data-up></label>
           </div>
         </div>
       </section>
@@ -180,7 +203,7 @@ fieldset[disabled]{opacity:.45}
       <section class="sec">
         <h2><span class="n">8–9</span>Descriptions<small>Request and amounts</small></h2>
         <div class="body">
-          <label class="fld"><span>** Scope of Work</span><textarea name="scope" maxlength="200" rows="2" placeholder="What is this payment for?"></textarea></label>
+          <label class="fld"><span>** Scope of Work</span><textarea name="scope" maxlength="200" rows="2" placeholder="WHAT IS THIS PAYMENT FOR?" data-up></textarea></label>
           <div>
             <div class="items-head" aria-hidden="true"><span>No</span><span>Item</span><span>Qty</span><span>Unit</span><span>Unit Amount</span><span>Amount</span><span></span></div>
             <div id="rows"></div>
@@ -198,37 +221,37 @@ fieldset[disabled]{opacity:.45}
           <label class="chip wide"><input type="checkbox" name="bankOn"><span>Bank transfer requested</span></label>
           <fieldset id="bankFs" disabled>
             <div class="grid2">
-              <label class="fld"><span>Bank Name</span><input type="text" name="bankName" maxlength="30"></label>
-              <label class="fld"><span>Account Name</span><input type="text" name="acctName" maxlength="40"></label>
-              <label class="fld"><span>Account Number</span><input type="text" name="acctNo" maxlength="40" inputmode="numeric"></label>
+              <label class="fld"><span>Bank Name</span><input type="text" name="bankName" maxlength="30" data-up></label>
+              <label class="fld"><span>Account Name</span><input type="text" name="acctName" maxlength="40" data-up></label>
+              <label class="fld"><span>Account Number</span><input type="text" name="acctNo" maxlength="40" inputmode="numeric" data-up></label>
             </div>
           </fieldset>
         </div>
       </section>
 
       <section class="sec">
-        <h2><span class="n">11</span>Payment method<small>Select one</small></h2>
+        <h2><span class="n">11</span>Payment method<small>CASH or ONLINE</small></h2>
         <div class="body">
           <div class="chips" id="pays"></div>
-          <label class="fld" id="checkFld" hidden><span>Check No.</span><input type="text" name="checkNo" maxlength="20"></label>
           <div class="grid2">
             <label class="chip"><input type="checkbox" name="acquired"><span>Acquired</span></label>
             <div class="fld"><span>Date (month / day)</span>
-              <div style="display:flex;gap:8px;align-items:center"><input type="text" name="accM" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="Acquired month"><span aria-hidden="true">/</span><input type="text" name="accD" maxlength="2" inputmode="numeric" placeholder="DD" aria-label="Acquired day"></div>
+              <div style="display:flex;gap:8px;align-items:center"><input type="text" name="accM" data-digits maxlength="2" inputmode="numeric" placeholder="MM" aria-label="Acquired month"><span aria-hidden="true">/</span><input type="text" name="accD" data-digits maxlength="2" inputmode="numeric" placeholder="DD" aria-label="Acquired day"></div>
             </div>
           </div>
         </div>
       </section>
 
       <section class="sec">
-        <h2><span class="n"></span>Sign-off<small>Signatures</small></h2>
-        <div class="body"><div class="grid2">
-          <label class="fld"><span>Received By</span><input type="text" name="receivedBy" maxlength="50"></label>
-          <label class="fld"><span>Prepared By</span><input type="text" name="preparedBy" maxlength="50"></label>
-        </div></div>
+        <h2><span class="n"></span>Sign-off<small>Saved for next time</small></h2>
+        <div class="body">
+          <label class="fld"><span>Prepared By</span><input type="text" name="preparedBy" maxlength="50" placeholder="YOUR NAME" list="pbList" data-up></label>
+          <datalist id="pbList"></datalist>
+          <p class="hint">Your name stays here on this device until you change it. Received By is signed by hand.</p>
+        </div>
       </section>
 
-      <p class="note">Approval, 7 Categories, Approved Amount, 12 Management Recommendations, and Paid Stamp are filled in by hand, so they stay blank in the PDF. Print the form and tick the categories by hand.</p>
+      <p class="note">Approval, 7 Categories, Approved Amount, the other payment methods, Received By, 12 Management Recommendations and Paid Stamp are filled in by hand, so they stay blank in the PDF. Print the form and fill them in by hand.</p>
     </form>
 
     <aside class="side" aria-label="PDF preview">
@@ -246,6 +269,24 @@ fieldset[disabled]{opacity:.45}
       <button type="button" class="btn primary" id="btnSave">Save PDF</button>
     </div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="modal" id="calModal" hidden>
+  <div class="cal" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+    <h2 class="sr" id="calTitle">Choose a date</h2>
+    <div class="cal-head">
+      <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">&#8249;</button>
+      <div class="cal-sel"><select id="calMonth" aria-label="Month"></select><select id="calYear" aria-label="Year"></select></div>
+      <button type="button" class="cal-nav" id="calNext" aria-label="Next month">&#8250;</button>
+    </div>
+    <div class="cal-dow" aria-hidden="true"><span>SU</span><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-foot">
+      <button type="button" class="btn small" id="calToday">Today</button>
+      <button type="button" class="btn small" id="calClear">Clear</button>
+      <button type="button" class="btn small" id="calClose">Close</button>
+    </div>
   </div>
 </div>
 
@@ -655,7 +696,10 @@ var LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAARYAAAB8CAIAAAAjNwiQAAB/
 var K=595.28/827;
 var CATS=['CASH ADVANCE','FUND TRANSFER','PERMITTING','SUBCONTRACTOR','COLLECTION','GOVERNMENT AGENCY','PETTY CASH','SUPPLIES / MATERIALS','COMMUNICATION','INCENTIVES','SALARY','TRANSPORTATION','ERECTOR','INSURANCE','SERVICE','TRAVEL EXPENSES','ETC / OTHERS','MEAL ALLOWANCE','SOP / FACILITATION','UTILITIES'];
 var PAYS=['CASH','BPI4','ONLINE','METRO','BDO','CHECK NO.'];
-var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var PAY_UI=['CASH','ONLINE'];
+var NAMEKEY='aic-prepared-by-v1';
+var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+var MONFULL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 var KEY='aic-payment-request-draft-v1';
 var MAXROWS=15;
 var STANDALONE=true;
@@ -676,35 +720,65 @@ function fmtDate(iso){
   var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   return MON[+m[2]-1]+' '+m[3]+', '+m[1];
 }
-function maskDate(v){
-  var d=String(v).replace(/\D/g,'').slice(0,8);
-  return d.length>6?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6):d.length>4?d.slice(0,4)+'-'+d.slice(4):d;
-}
 function san(s){return String(s==null?'':s).replace(/[\r\n\t]+/g,' ').replace(/[^ -ÿ]/g,'?')}
 function str(v){return typeof v==='string'?v:''}
+/* manual entries are English capital letters only */
+function up(s){return String(s==null?'':s).replace(/[\r\n\t]+/g,' ').replace(/[^\x20-\x7E]/g,'').toUpperCase()}
+function numClean(s){return String(s==null?'':s).replace(/[^0-9.,]/g,'')}
+/* the Prepared By name is remembered on this device */
+var PB={cur:'',hist:[]};
+(function(){
+  try{
+    var o=JSON.parse(localStorage.getItem(NAMEKEY)||'{}');
+    if(o&&typeof o==='object'){
+      PB.cur=up(o.cur);
+      PB.hist=(Array.isArray(o.hist)?o.hist:[]).map(up).filter(function(x){return x}).slice(0,5);
+    }
+  }catch(e){}
+})();
+function savePB(){try{localStorage.setItem(NAMEKEY,JSON.stringify(PB))}catch(e){}}
+function fillNameList(){
+  var dl=$('#pbList');if(!dl)return;
+  dl.textContent='';
+  PB.hist.forEach(function(n){var o=document.createElement('option');o.value=n;dl.appendChild(o)});
+}
+function rememberName(){
+  var n=String(PB.cur||'').trim();if(!n)return;
+  PB.hist=[n].concat(PB.hist.filter(function(x){return x!==n})).slice(0,5);
+  savePB();fillNameList();
+}
 
 /* ---------- state ---------- */
 function blankItem(){return {item:'',qty:'',unit:'',price:''}}
-function blank(){return {reqDate:isoDate(new Date()),dueDate:'',project:'',dept:'',site:'',requestBy:'',scope:'',items:[blankItem()],bankOn:false,bankName:'',acctName:'',acctNo:'',pay:'',checkNo:'',acquired:false,accM:'',accD:'',receivedBy:'',preparedBy:''}}
+function blank(){return {reqDate:isoDate(new Date()),dueDate:'',project:'',dept:'',site:'',requestBy:'',scope:'',items:[blankItem()],bankOn:false,bankName:'',acctName:'',acctNo:'',pay:'',acquired:false,accM:'',accD:'',preparedBy:PB.cur}}
 function sample(){
   var d=new Date();d.setDate(d.getDate()+7);
   var s=blank();
-  s.dueDate=isoDate(d);s.project='SAMPLE - Warehouse Phase 2';s.dept='Operations';s.site='WH-02';s.requestBy='Juan Dela Cruz';
-  s.scope='Sample data only: cement and rebar for slab pour, level 2.';
-  s.items=[{item:'Portland cement 40kg',qty:'120',unit:'bag',price:'265'},{item:'Rebar 12mm x 6m',qty:'80',unit:'pc',price:'412.50'},{item:'Delivery fee',qty:'',unit:'lot',price:'3500'}];
-  s.bankOn=true;s.bankName='BDO';s.acctName='Sample Supplier Inc.';s.acctNo='0000 0000 0000';s.pay='ONLINE';s.preparedBy='Juan Dela Cruz';
+  s.dueDate=isoDate(d);s.project='SAMPLE - WAREHOUSE PHASE 2';s.dept='OPERATIONS';s.site='WH-02';s.requestBy='JUAN DELA CRUZ';
+  s.scope='SAMPLE DATA ONLY: CEMENT AND REBAR FOR SLAB POUR, LEVEL 2.';
+  s.items=[{item:'PORTLAND CEMENT 40KG',qty:'120',unit:'BAG',price:'265'},{item:'REBAR 12MM X 6M',qty:'80',unit:'PC',price:'412.50'},{item:'DELIVERY FEE',qty:'',unit:'LOT',price:'3500'}];
+  s.bankOn=true;s.bankName='BDO';s.acctName='SAMPLE SUPPLIER INC.';s.acctNo='0000 0000 0000';s.pay='ONLINE';s.preparedBy=PB.cur||'JUAN DELA CRUZ';
   return s;
 }
+var UPKEYS={project:1,dept:1,site:1,requestBy:1,scope:1,bankName:1,acctName:1,acctNo:1,preparedBy:1};
 function load(){
   try{
     var raw=localStorage.getItem(KEY);if(!raw)return blank();
     var o=JSON.parse(raw),b=blank(),S={},k;
     for(k in b){
       var bv=b[k],v=o[k];
-      if(k==='items'){S[k]=(Array.isArray(v)&&v.length)?v.slice(0,MAXROWS).map(function(r){r=r||{};return {item:str(r.item),qty:str(r.qty),unit:str(r.unit),price:str(r.price)}}):[blankItem()]}
+      if(k==='items'){S[k]=(Array.isArray(v)&&v.length)?v.slice(0,MAXROWS).map(function(r){r=r||{};return {item:up(str(r.item)),qty:numClean(str(r.qty)),unit:up(str(r.unit)),price:numClean(str(r.price))}}):[blankItem()]}
       else if(typeof bv==='boolean'){S[k]=!!v}
-      else{S[k]=typeof v==='string'?v:bv}
+      else{
+        S[k]=typeof v==='string'?v:bv;
+        if(UPKEYS[k])S[k]=up(S[k]);
+        if(k==='accM'||k==='accD')S[k]=S[k].replace(/\D/g,'').slice(0,2);
+        if(k==='pay'&&S[k]!=='CASH'&&S[k]!=='ONLINE')S[k]='';
+        if((k==='reqDate'||k==='dueDate')&&S[k]&&!validIso(S[k]))S[k]=k==='reqDate'?isoDate(new Date()):'';
+      }
     }
+    if(!PB.cur&&S.preparedBy)PB.cur=S.preparedBy;
+    if(!S.preparedBy)S.preparedBy=PB.cur;
     return S;
   }catch(e){return blank()}
 }
@@ -766,7 +840,7 @@ function build(S,c){
   o.push({t:'i',x:28,y:40,w:132,h:59});
   var title='PAYMENT REQUEST FORM',tW=tw(title,26,'bold');
   T(title,414,61,26,{st:'bold',al:'c'});L(414-tW/2,65.5,414+tW/2,65.5,1.4,'#111');
-  var yr=(S.reqDate||'').slice(0,4)||String(new Date().getFullYear());
+  var yr=String(new Date().getFullYear());
   T('YEAR : '+yr+'   |   Complete all required fields before submission',414,103,11.5,{st:'italic',al:'c',c:'#222'});
 
   // approval
@@ -851,7 +925,7 @@ function build(S,c){
     var pn=PAYS[pr*3+pc],py=pr?889:862,ph=pr?28:27,on2=S.pay===pn;
     R(px[pc],py,px[pc+1]-px[pc],ph,'#fff',LN,0.9);
     box(px[pc]+6,py+(ph-8)/2,8,on2);
-    var lab=pn==='CHECK NO.'?'CHECK NO. '+((on2&&S.checkNo.trim())?S.checkNo.trim():'___'):pn;
+    var lab=pn==='CHECK NO.'?'CHECK NO. ___':pn;
     CT(lab,px[pc]+18,py,px[pc+1]-px[pc]-21,ph,8.5,{st:on2?'bold':'normal'});
   }
   R(16,917,554,22,G3);box(19,923,9,S.acquired);T('ACQUIRED',33,base(917,22,10),10);
@@ -863,7 +937,7 @@ function build(S,c){
 
   // sign-off
   R(16,1110,114,27,G1);CT('RECEIVED BY',18,1110,110,27,11,{st:'bold'});
-  L(130,1110,415,1110,1.8,'#111');L(130,1136.5,415,1136.5,1.8,'#111');CT(S.receivedBy,136,1112,274,23,11.5);
+  L(130,1110,415,1110,1.8,'#111');L(130,1136.5,415,1136.5,1.8,'#111');
   R(415,1110,112,27,G1);CT('PREPARED BY',417,1110,108,27,11,{st:'bold'});
   L(527,1110,812,1110,1.8,'#111');L(527,1136.5,812,1136.5,1.8,'#111');CT(S.preparedBy,533,1112,274,23,11.5);
   T('Please attach supporting documents and official receipts where applicable.',414,1148,8.5,{st:'italic',al:'c',c:'#333'});
@@ -913,7 +987,7 @@ function mkChip(group,name,value,labelText){
   var s=document.createElement('span');s.textContent=labelText;
   l.appendChild(i);l.appendChild(s);group.appendChild(l);
 }
-PAYS.forEach(function(p){mkChip($('#pays'),'pay',p,p)});
+PAY_UI.forEach(function(p){mkChip($('#pays'),'pay',p,p)});
 
 function setFields(){
   Array.prototype.forEach.call(f.elements,function(el){
@@ -922,24 +996,28 @@ function setFields(){
     else if(el.type==='checkbox')el.checked=!!S[n];
     else el.value=S[n];
   });
-  syncVis();
+  syncVis();syncDates();
 }
 function syncVis(){
   $('#bankFs').disabled=!S.bankOn;
-  $('#checkFld').hidden=S.pay!=='CHECK NO.';
+}
+function prepInputs(root){
+  Array.prototype.forEach.call(root.querySelectorAll('[data-up]'),function(el){
+    el.setAttribute('autocapitalize','characters');el.setAttribute('autocorrect','off');el.setAttribute('autocomplete','off');el.spellcheck=false;
+  });
 }
 
 var ROW='<span class="no"></span>'+
- '<label class="c-item"><span>Item</span><input type="text" data-f="item" maxlength="70"></label>'+
- '<label class="c-qty"><span>Qty</span><input type="text" data-f="qty" inputmode="decimal" maxlength="8"></label>'+
- '<label class="c-unit"><span>Unit</span><input type="text" data-f="unit" maxlength="24" placeholder="pc, lot"></label>'+
- '<label class="c-price"><span>Unit Amount</span><input type="text" data-f="price" inputmode="decimal" maxlength="14"></label>'+
+ '<label class="c-item"><span>Item</span><input type="text" data-f="item" maxlength="70" data-up></label>'+
+ '<label class="c-qty"><span>Qty</span><input type="text" data-f="qty" inputmode="decimal" maxlength="8" data-num></label>'+
+ '<label class="c-unit"><span>Unit</span><input type="text" data-f="unit" maxlength="24" placeholder="PC, LOT" data-up></label>'+
+ '<label class="c-price"><span>Unit Amount</span><input type="text" data-f="price" inputmode="decimal" maxlength="14" data-num></label>'+
  '<output class="c-amt"><i>Amount</i><b></b></output>'+
  '<button type="button" class="rm" aria-label="Remove item">×</button>';
 function renderRows(){
   rowsEl.textContent='';
   S.items.forEach(function(r,i){
-    var d=document.createElement('div');d.className='row';d.dataset.i=i;d.innerHTML=ROW;
+    var d=document.createElement('div');d.className='row';d.dataset.i=i;d.innerHTML=ROW;prepInputs(d);
     $('.no',d).textContent=i+1;
     ['item','qty','unit','price'].forEach(function(k){$('[data-f='+k+']',d).value=r[k]});
     $('.rm',d).disabled=S.items.length===1;
@@ -955,15 +1033,14 @@ function setStatus(msg,kind){statusEl.textContent=msg;statusEl.className='status
 function flash(msg,kind){flashMsg=[msg,kind];setStatus(msg,kind);clearTimeout(flashT);flashT=setTimeout(function(){flashMsg=null;updateBar(compute())},4500)}
 function missing(c){
   var m=[];
-  if(!validIso(S.reqDate))m.push('Request Date (yyyy-mm-dd)');
-  if(S.dueDate&&!validIso(S.dueDate))m.push('Due Date (yyyy-mm-dd)');
+  if(!validIso(S.reqDate))m.push('Request Date');
   if(!S.project.trim())m.push('Project');
   if(!S.requestBy.trim())m.push('Request By');
   if(c.total<=0)m.push('Item amount');
   return m;
 }
 function hasOutside(){
-  var all=[S.project,S.dept,S.site,S.requestBy,S.scope,S.bankName,S.acctName,S.acctNo,S.checkNo,S.receivedBy,S.preparedBy].concat(S.items.map(function(r){return r.item+r.unit}));
+  var all=[S.project,S.dept,S.site,S.requestBy,S.scope,S.bankName,S.acctName,S.acctNo,S.preparedBy].concat(S.items.map(function(r){return r.item+r.unit}));
   return all.some(function(s){return /[^\u0000-ÿ]/.test(s)});
 }
 function updateBar(c){
@@ -986,22 +1063,137 @@ function refresh(){
   clearTimeout(tmr);tmr=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},400);
 }
 
-function markDate(t,final){
-  var bad=t.value!==''&&!validIso(t.value)&&(final||t.value.length===10);
-  t.setAttribute('aria-invalid',bad?'true':'false');
+function cleanField(t){
+  var fn=null;
+  if(t.hasAttribute('data-up'))fn=up;
+  else if(t.hasAttribute('data-num'))fn=numClean;
+  else if(t.hasAttribute('data-digits'))fn=function(s){return String(s).replace(/\D/g,'')};
+  if(!fn)return;
+  var before=t.value,pos=t.selectionStart,after=fn(before);
+  if(after!==before){
+    var np=fn(before.slice(0,pos==null?before.length:pos)).length;
+    t.value=after;
+    if(document.activeElement===t&&t.setSelectionRange){try{t.setSelectionRange(np,np)}catch(e){}}
+  }
 }
-f.addEventListener('focusout',function(e){var t=e.target;if(t.name==='reqDate'||t.name==='dueDate')markDate(t,true)});
-f.addEventListener('input',function(e){
-  var t=e.target;
-  if(t.name==='reqDate'||t.name==='dueDate'){var mv=maskDate(t.value);if(t.value!==mv)t.value=mv;markDate(t,false)}
+function onField(t){
+  cleanField(t);
   if(t.dataset&&t.dataset.f){var row=t.closest('.row');S.items[+row.dataset.i][t.dataset.f]=t.value}
   else if(t.name==='pay'){
     Array.prototype.forEach.call(f.querySelectorAll('input[name=pay]'),function(x){if(x!==t)x.checked=false});
     S.pay=t.checked?t.value:'';
   }
-  else if(t.name){S[t.name]=t.type==='checkbox'?t.checked:t.value}
+  else if(t.name){
+    S[t.name]=t.type==='checkbox'?t.checked:t.value;
+    if(t.name==='preparedBy'){PB.cur=S.preparedBy;savePB()}
+  }
   else return;
   syncVis();refresh();
+}
+f.addEventListener('input',function(e){if(e.isComposing)return;onField(e.target)});
+f.addEventListener('compositionend',function(e){onField(e.target)});
+f.addEventListener('change',function(e){if(e.target.name==='preparedBy')rememberName()});
+
+/* ---------- date picker: choose from a calendar, no typing ---------- */
+var cal={key:null,y:0,m:0,opener:null};
+var calEl=$('#calModal'),calGrid=$('#calGrid'),calMonth=$('#calMonth'),calYear=$('#calYear');
+MONFULL.forEach(function(n,i){var o=document.createElement('option');o.value=i;o.textContent=n;calMonth.appendChild(o)});
+function fillYears(center){
+  var now=new Date().getFullYear(),from=Math.min(now-3,center-1),to=Math.max(now+5,center+1);
+  calYear.textContent='';
+  for(var y=from;y<=to;y++){var o=document.createElement('option');o.value=y;o.textContent=y;calYear.appendChild(o)}
+}
+function syncDates(){
+  [['reqDate','#dateBtnReq','Request date'],['dueDate','#dateBtnDue','Due date']].forEach(function(d){
+    var b=$(d[1]),v=$('.dv',b),ok=validIso(S[d[0]]);
+    v.textContent=ok?S[d[0]]:'SELECT DATE';
+    v.className='dv'+(ok?'':' empty');
+    b.setAttribute('aria-label',d[2]+': '+(ok?S[d[0]]:'not set')+'. Choose from calendar.');
+  });
+}
+function calMin(){return cal.key==='dueDate'&&validIso(S.reqDate)?S.reqDate:''}
+function renderCal(){
+  var minIso=calMin(),todayIso=isoDate(new Date());
+  calMonth.value=String(cal.m);calYear.value=String(cal.y);
+  calGrid.textContent='';
+  var first=new Date(cal.y,cal.m,1).getDay(),days=new Date(cal.y,cal.m+1,0).getDate(),i,d;
+  for(i=0;i<first;i++)calGrid.appendChild(document.createElement('i'));
+  for(d=1;d<=days;d++){
+    var iso=cal.y+'-'+pad2(cal.m+1)+'-'+pad2(d),b=document.createElement('button');
+    b.type='button';b.textContent=d;b.dataset.iso=iso;
+    b.className=(iso===S[cal.key]?'sel ':'')+(iso===todayIso?'today':'');
+    if(iso===S[cal.key])b.setAttribute('aria-pressed','true');
+    if(minIso&&iso<minIso)b.disabled=true;
+    calGrid.appendChild(b);
+  }
+}
+function openCal(key,opener){
+  cal.key=key;cal.opener=opener;
+  var base=validIso(S[key])?S[key]:(key==='dueDate'&&validIso(S.reqDate)?S.reqDate:isoDate(new Date()));
+  cal.y=+base.slice(0,4);cal.m=+base.slice(5,7)-1;
+  fillYears(cal.y);
+  $('#calTitle').textContent=key==='dueDate'?'Choose the due date':'Choose the request date';
+  $('#calClear').hidden=key!=='dueDate';
+  renderCal();calEl.hidden=false;
+  var t=calGrid.querySelector('.sel')||calGrid.querySelector('.today:not(:disabled)')||calGrid.querySelector('button:not(:disabled)');
+  if(t)t.focus();
+}
+function closeCal(){
+  calEl.hidden=true;
+  if(cal.opener){try{cal.opener.focus()}catch(e){}}
+  cal.key=null;
+}
+function pickDate(iso){
+  var key=cal.key;S[key]=iso;
+  var cleared=false;
+  if(key==='reqDate'&&S.dueDate&&S.dueDate<iso){S.dueDate='';cleared=true}
+  syncDates();closeCal();refresh();
+  if(cleared)flash('Due date was cleared because it was before the request date.','warn');
+}
+function shiftMonth(n){
+  cal.m+=n;
+  if(cal.m<0){cal.m=11;cal.y--}else if(cal.m>11){cal.m=0;cal.y++}
+  fillYears(cal.y);renderCal();
+}
+Array.prototype.forEach.call(document.querySelectorAll('.datebtn'),function(b){
+  b.addEventListener('click',function(){openCal(b.dataset.date,b)});
+});
+calGrid.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button[data-iso]');
+  if(b&&!b.disabled)pickDate(b.dataset.iso);
+});
+$('#calPrev').addEventListener('click',function(){shiftMonth(-1)});
+$('#calNext').addEventListener('click',function(){shiftMonth(1)});
+calMonth.addEventListener('change',function(){cal.m=+calMonth.value;renderCal()});
+calYear.addEventListener('change',function(){cal.y=+calYear.value;renderCal()});
+$('#calToday').addEventListener('click',function(){
+  var t=isoDate(new Date()),min=calMin();
+  if(min&&t<min){cal.y=+t.slice(0,4);cal.m=+t.slice(5,7)-1;fillYears(cal.y);renderCal();return}
+  pickDate(t);
+});
+$('#calClear').addEventListener('click',function(){
+  if(cal.key==='dueDate'){S.dueDate='';syncDates();closeCal();refresh()}
+});
+$('#calClose').addEventListener('click',closeCal);
+calEl.addEventListener('click',function(e){if(e.target===calEl)closeCal()});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!calEl.hidden){e.preventDefault();closeCal()}
+});
+calEl.addEventListener('keydown',function(e){
+  if(e.key!=='Tab')return;
+  var els=Array.prototype.filter.call(calEl.querySelectorAll('button,select'),function(x){return !x.disabled&&!x.hidden});
+  if(!els.length)return;
+  var first=els[0],last=els[els.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+calGrid.addEventListener('keydown',function(e){
+  var step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+  if(!step)return;
+  var btns=Array.prototype.slice.call(calGrid.querySelectorAll('button')),i=btns.indexOf(document.activeElement);
+  if(i<0)return;
+  e.preventDefault();
+  var n=btns[i+step];if(n&&!n.disabled)n.focus();
 });
 rowsEl.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.rm');if(!b||b.disabled)return;
@@ -1028,6 +1220,7 @@ function fname(){
   return 'AIC_PAYMENT_REQUEST_'+m[2]+m[3]+m[1].slice(2)+(slug?'_'+slug:'')+'.pdf';
 }
 $('#btnSave').addEventListener('click',function(){
+  rememberName();
   if(!jsPDF){flash('The PDF library failed to load. Please reload the page.','bad');return}
   if(dlState!=='ok'){flash(dlState==='pending'?'Saving is still getting ready. Try again in a moment.':'File saving is not available in this view. Open this page on claude.ai.','warn');return}
   var doc,buf;
@@ -1075,8 +1268,9 @@ function summary(){
   });
   L.push('TOTAL REQUEST AMOUNT: '+fmt(c.total));
   if(S.bankOn)L.push('Bank transfer: '+[S.bankName,S.acctName,S.acctNo].filter(Boolean).join(' / '));
-  if(S.pay)L.push('Payment method: '+S.pay+(S.pay==='CHECK NO.'&&S.checkNo?' '+S.checkNo:''));
-  return L.join('\n');
+  if(S.pay)L.push('Payment method: '+S.pay);
+  if(S.preparedBy)L.push('Prepared by: '+S.preparedBy);
+  return L.join('\n').toUpperCase();
 }
 function copyText(t){
   function fallback(){
@@ -1090,6 +1284,7 @@ function copyText(t){
 }
 $('#btnCopy').addEventListener('click',function(){copyText(summary())});
 
+prepInputs(f);fillNameList();
 setFields();renderRows();refresh();
 
 (async function(){
